@@ -5,16 +5,104 @@
  * Works with sensor.sahkon_hinta_nyt.
  * License: MIT
  */
-const SHN_VERSION = "1.3.1";
+const SHN_VERSION = "1.4.0";
 const SHN_PREFIX = "shn_";
 
 const LEVELS = [
-  { key: "negative", label: "Negatiivinen", color: "var(--shn-negative)" },
-  { key: "cheap", label: "Halpa", color: "var(--shn-cheap)" },
-  { key: "normal", label: "Normaali", color: "var(--shn-normal)" },
-  { key: "expensive", label: "Kallis", color: "var(--shn-expensive)" },
-  { key: "very_expensive", label: "Erittäin kallis", color: "var(--shn-very)" },
+  { key: "negative", color: "var(--shn-negative)" },
+  { key: "cheap", color: "var(--shn-cheap)" },
+  { key: "normal", color: "var(--shn-normal)" },
+  { key: "expensive", color: "var(--shn-expensive)" },
+  { key: "very_expensive", color: "var(--shn-very)" },
 ];
+
+/* ---------- texts: Finnish and English (1.4.0) ---------- */
+const STR = {
+  fi: {
+    locale: "fi-FI", unit: "snt/kWh", u: "snt",
+    lvl_negative: "Negatiivinen", lvl_cheap: "Halpa", lvl_normal: "Normaali", lvl_expensive: "Kallis", lvl_very_expensive: "Erittäin kallis",
+    name: "Sähkön hinta nyt", today: "Tänään", tomorrow: "Huomenna", day: "Päivä",
+    tomorrow_pending: "Huomisen hinnat julkaistaan yleensä noin klo 14.15 Suomen aikaa.<br>Tarkista hetken kuluttua uudelleen.",
+    tomorrow_na: "Huomisen hinnat eivät ole vielä saatavilla.",
+    cheapest3: "Halvin 3 h: klo {s}–{e}, keskimäärin <b>{v}</b> snt",
+    cheapest: "Halvin hetki: klo {t}, <b>{v}</b> snt",
+    slot: "Klo {s}–{e}: <b>{v}</b> snt/kWh", slot_tip: "klo {s}–{e}: {v} snt/kWh",
+    chart_label: "Sähkön hinta tunneittain",
+    min: "Alin", avg: "Keskihinta", max: "Ylin",
+    demo: "Esimerkkidata. Anturia <b>{e}</b> ei löydy – asenna Sähkön hinta nyt -integraatio HACSista.",
+    automations: "Automaatiot", alert: "Ilmoitus", control: "Ohjaus", scene: "Scene",
+    source: "Lähde: sähkönhintanyt.org",
+    on_now: "päällä", legend_on: "Laite päällä", legend_off: "Laite ei ole ollut päällä tänään",
+    admin_only: "Automaatioiden ja scenejen luominen vaatii järjestelmänvalvojan oikeudet.",
+    notify_when: "Ilmoita, kun", k_below: "hinta laskee alle rajan", k_above: "hinta nousee yli rajan", k_tomorrow: "huomisen hinnat on julkaistu",
+    limit: "Raja (snt/kWh)", where: "Minne", to_ha: "Home Assistantin ilmoituksiin",
+    no_phone: "Puhelinta ei löytynyt. Asenna Home Assistant -sovellus puhelimeen, niin se näkyy tässä.",
+    create_alert: "Luo ilmoitus",
+    none: "Ei mitään", what: "Mitä ohjataan", device: "Laite", scene_first: " (luo ensin Scene-välilehdellä)",
+    scene_on: "Scene, kun sähkö on halpaa", scene_off: "Scene, kun halpa jakso päättyy",
+    when: "Milloin", w_cheapest: "Vuorokauden halvimpina tunteina", w_below: "Kun hinta on alle rajan",
+    control_hint: "Laite käynnistyy halvan jakson alussa ja sammuu sen päättyessä.", create_control: "Luo ohjaus",
+    scene_hint: "Aseta laitteet ensin haluamaasi tilaan. Scene tallentaa valittujen laitteiden nykyisen tilan.",
+    scene_name: "Nimi", scene_ph: "esim. Halpa sähkö", search: "Hae laitetta", devices: "Laitteet", no_devices: "Ei sopivia laitteita.",
+    save_scene: "Tallenna scene",
+    created_by: "Luotu Sähkön hinta -kortilla (sähkönhintanyt.org)",
+    saved: "Tallennettu: {n}", save_failed: "Tallennus epäonnistui: {e}", give_number: "Anna raja numerona.",
+    msg_tomorrow: "Huomisen hinnat on julkaistu. Halvin {min} snt, keskihinta {avg} snt/kWh.",
+    alias_tomorrow: "⚡ Huomisen sähkön hinnat julkaistu",
+    below_w: "alle", above_w: "yli",
+    msg_price: "Hinta on nyt {p} snt/kWh ({dir} {l} snt).", alias_price: "⚡ Sähkön hinta {dir} {l} snt", notif_title: "⚡ Sähkön hinta",
+    no_sensor: "Anturia {e} ei löydy.", when_cheapest: "halvimpina tunteina", when_below: "kun hinta alle {l} snt",
+    pick_device: "Valitse laite.", pick_scene: "Valitse scene.",
+    alias_device: "⚡ {d} päälle {w}", alias_scene: "⚡ Scene {s} {w}",
+    scene_needs_name: "Anna scenelle nimi.", scene_needs_device: "Valitse vähintään yksi laite.",
+    scene_saved: "Scene tallennettu: {n}. Käytä sitä Ohjaus-välilehdellä.",
+    list_scenes: "Kortilla luodut scenet", list_autos: "Kortilla luodut automaatiot",
+    on: "Päällä", off: "Pois", activate: "Aktivoi", delete: "Poista",
+    scene_activated: "Scene aktivoitu.", confirm_delete: "Poistetaanko \"{n}\"?", deleted: "Poistettu.", action_failed: "Toiminto epäonnistui: {e}",
+  },
+  en: {
+    locale: "en-GB", unit: "c/kWh", u: "c",
+    lvl_negative: "Negative", lvl_cheap: "Cheap", lvl_normal: "Normal", lvl_expensive: "Expensive", lvl_very_expensive: "Very expensive",
+    name: "Electricity price now", today: "Today", tomorrow: "Tomorrow", day: "Day",
+    tomorrow_pending: "Tomorrow's prices are usually published around 14:15 Finnish time.<br>Please check again a little later.",
+    tomorrow_na: "Tomorrow's prices are not available yet.",
+    cheapest3: "Cheapest 3 h: {s}–{e}, average <b>{v}</b> c",
+    cheapest: "Cheapest moment: {t}, <b>{v}</b> c",
+    slot: "{s}–{e}: <b>{v}</b> c/kWh", slot_tip: "{s}–{e}: {v} c/kWh",
+    chart_label: "Electricity price by hour",
+    min: "Lowest", avg: "Average", max: "Highest",
+    demo: "Example data. Sensor <b>{e}</b> was not found – install the Sähkön hinta nyt integration from HACS.",
+    automations: "Automations", alert: "Alert", control: "Control", scene: "Scene",
+    source: "Source: sähkönhintanyt.org",
+    on_now: "on", legend_on: "Device on", legend_off: "Device has not been on today",
+    admin_only: "Creating automations and scenes requires administrator rights.",
+    notify_when: "Notify me when", k_below: "the price drops below the limit", k_above: "the price rises above the limit", k_tomorrow: "tomorrow's prices are published",
+    limit: "Limit (c/kWh)", where: "Send to", to_ha: "Home Assistant notifications",
+    no_phone: "No phone found. Install the Home Assistant app on your phone and it will appear here.",
+    create_alert: "Create alert",
+    none: "Nothing", what: "What to control", device: "Device", scene_first: " (create one on the Scene tab first)",
+    scene_on: "Scene when electricity is cheap", scene_off: "Scene when the cheap period ends",
+    when: "When", w_cheapest: "During the cheapest hours of the day", w_below: "When the price is below the limit",
+    control_hint: "The device turns on when the cheap period starts and off when it ends.", create_control: "Create control",
+    scene_hint: "First set your devices the way you want. The scene saves the current state of the chosen devices.",
+    scene_name: "Name", scene_ph: "e.g. Cheap electricity", search: "Search devices", devices: "Devices", no_devices: "No suitable devices.",
+    save_scene: "Save scene",
+    created_by: "Created with the Sähkön hinta card (sähkönhintanyt.org)",
+    saved: "Saved: {n}", save_failed: "Saving failed: {e}", give_number: "Enter the limit as a number.",
+    msg_tomorrow: "Tomorrow's prices are out. Lowest {min} c, average {avg} c/kWh.",
+    alias_tomorrow: "⚡ Tomorrow's electricity prices published",
+    below_w: "below", above_w: "above",
+    msg_price: "The price is now {p} c/kWh ({dir} {l} c).", alias_price: "⚡ Electricity price {dir} {l} c", notif_title: "⚡ Electricity price",
+    no_sensor: "Sensor {e} not found.", when_cheapest: "during the cheapest hours", when_below: "when price below {l} c",
+    pick_device: "Choose a device.", pick_scene: "Choose a scene.",
+    alias_device: "⚡ {d} on {w}", alias_scene: "⚡ Scene {s} {w}",
+    scene_needs_name: "Give the scene a name.", scene_needs_device: "Choose at least one device.",
+    scene_saved: "Scene saved: {n}. Use it on the Control tab.",
+    list_scenes: "Scenes created with this card", list_autos: "Automations created with this card",
+    on: "On", off: "Off", activate: "Activate", delete: "Delete",
+    scene_activated: "Scene activated.", confirm_delete: "Delete \"{n}\"?", deleted: "Deleted.", action_failed: "Action failed: {e}",
+  },
+};
 
 const DEVICE_DOMAINS = ["switch", "light", "input_boolean", "fan", "climate", "water_heater"];
 const SCENE_DOMAINS = ["light", "switch", "fan", "climate", "input_boolean", "cover", "media_player"];
@@ -38,7 +126,8 @@ class SahkonHintaCard extends HTMLElement {
     this._config = {
       entity: "sensor.sahkon_hinta_nyt",
       cheap_entity: "binary_sensor.sahko_halpaa",
-      name: "Sähkön hinta nyt",
+      name: null,
+      language: "auto",
       thresholds: [5, 10, 15],
       show_source: true,
       show_actions: true,
@@ -48,6 +137,7 @@ class SahkonHintaCard extends HTMLElement {
       ...config,
     };
     // highlight_entities may be one entity id or a list of them.
+    if (!this._config.name) this._config.name = null; // default name follows the language
     const he = this._config.highlight_entities;
     this._config.highlight_entities = (Array.isArray(he) ? he : he ? [he] : []).map(String).filter(Boolean);
     this._onIntervals = null;
@@ -63,7 +153,7 @@ class SahkonHintaCard extends HTMLElement {
     }
     this._$("#foot").innerHTML = `<div class="toast" hidden role="status"></div>${
       this._config.show_source
-        ? `<a class="src" href="https://xn--shknhintanyt-gcb8w.org/" target="_blank" rel="noopener">Lähde: sähkönhintanyt.org</a>`
+        ? `<a class="src" href="https://xn--shknhintanyt-gcb8w.org/" target="_blank" rel="noopener">${this._t("source")}</a>`
         : ""
     }`;
     this._renderMain();
@@ -86,6 +176,14 @@ class SahkonHintaCard extends HTMLElement {
     }
     this._hass = hass;
     this._stateObj = st;
+    const lang = this._lang();
+    if (lang !== this._langUsed) {
+      this._langUsed = lang;
+      changed = true;
+      if (!first) this._renderPanel();
+      const src = this._$(".src");
+      if (src) src.textContent = this._t("source");
+    }
     if (hl.length && Date.now() - this._historyAt > HISTORY_REFRESH_MS) this._loadHistory();
     if (changed) this._renderMain();
     if (first) this._renderPanel();
@@ -110,6 +208,26 @@ class SahkonHintaCard extends HTMLElement {
     return this.shadowRoot.querySelector(sel);
   }
 
+  // Language: config "fi"/"en", otherwise Home Assistant's language (Finnish → fi, anything else → en).
+  _lang() {
+    const c = String((this._config && this._config.language) || "auto").toLowerCase();
+    if (c === "fi" || c === "en") return c;
+    const h = this._hass;
+    const l = String((h && ((h.locale && h.locale.language) || h.language)) || "fi").toLowerCase();
+    return l.startsWith("fi") ? "fi" : "en";
+  }
+
+  _t(key, vars) {
+    const d = STR[this._lang()] || STR.fi;
+    let s = d[key] !== undefined ? d[key] : STR.fi[key] !== undefined ? STR.fi[key] : key;
+    if (vars) Object.keys(vars).forEach((k) => (s = s.split(`{${k}}`).join(vars[k])));
+    return s;
+  }
+
+  _title() {
+    return this._config.name || this._t("name");
+  }
+
   _tz() {
     // Prices follow the Finnish day, so show Finnish time unless configured otherwise.
     return this._config.time_zone || (this._hass && this._hass.config && this._hass.config.time_zone) || "Europe/Helsinki";
@@ -120,16 +238,16 @@ class SahkonHintaCard extends HTMLElement {
     const n = Number(v);
     const digits = Math.abs(n) < 0.1 && n !== 0 ? 3 : 2;
     return n
-      .toLocaleString("fi-FI", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      .toLocaleString(this._t("locale"), { minimumFractionDigits: digits, maximumFractionDigits: digits })
       .replace("-", "−");
   }
 
   _time(iso) {
-    return new Date(iso).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit", timeZone: this._tz() });
+    return new Date(iso).toLocaleTimeString(this._t("locale"), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: this._tz() });
   }
 
   _hour(iso) {
-    return new Date(iso).toLocaleTimeString("fi-FI", { hour: "2-digit", timeZone: this._tz() });
+    return new Date(iso).toLocaleTimeString("fi-FI", { hour: "2-digit", timeZone: this._tz() }); // tick labels: always 00/06/12/18
   }
 
   _level(v) {
@@ -154,7 +272,7 @@ class SahkonHintaCard extends HTMLElement {
     if (!this._hass) return [];
     return Object.keys(this._hass.states)
       .filter((e) => domains.includes(e.split(".")[0]))
-      .sort((a, b) => this._name(a).localeCompare(this._name(b), "fi"));
+      .sort((a, b) => this._name(a).localeCompare(this._name(b), this._lang()));
   }
 
   _options(ids, selected) {
@@ -188,11 +306,6 @@ class SahkonHintaCard extends HTMLElement {
 
   _isOn(state) {
     return !OFF_STATES.includes(String(state === undefined || state === null ? "" : state).toLowerCase());
-  }
-
-  _name(entityId) {
-    const s = this._hass && this._hass.states[entityId];
-    return (s && s.attributes && s.attributes.friendly_name) || entityId;
   }
 
   // Loads today's on/off history of the highlighted devices from the recorder.
@@ -257,7 +370,7 @@ class SahkonHintaCard extends HTMLElement {
 
   _chart(slots, now) {
     if (!slots || !slots.length) {
-      return `<div class="empty">Huomisen hinnat julkaistaan yleensä noin klo 14.15 Suomen aikaa.<br>Tarkista hetken kuluttua uudelleen.</div>`;
+      return `<div class="empty">${this._t("tomorrow_pending")}</div>`;
     }
     const W = 300, H = 120, PAD_T = 6, PAD_B = 4;
     const vals = slots.map((s) => Number(s.value));
@@ -286,7 +399,7 @@ class SahkonHintaCard extends HTMLElement {
       if (on.length) anyOn = true;
       const cls = `${isNow ? "now" : isPast ? "past" : ""}${on.length ? " on" : ""}`;
       const fill = on.length ? this._esc(this._config.highlight_color) : this._level(v).color;
-      const tip = `klo ${this._time(s.start)}–${this._time(s.end)}: ${this._num(v)} snt/kWh${on.length ? ` · päällä: ${this._esc(on.join(", "))}` : ""}`;
+      const tip = `${this._t("slot_tip", { s: this._time(s.start), e: this._time(s.end), v: this._num(v) })}${on.length ? ` · ${this._t("on_now")}: ${this._esc(on.join(", "))}` : ""}`;
       bars += `<rect class="bar ${cls}" data-i="${i}" x="${(i * w + gap / 2).toFixed(2)}" y="${top.toFixed(2)}"
         width="${(w - gap).toFixed(2)}" height="${h.toFixed(2)}" rx="${Math.min(2, (w - gap) / 2).toFixed(2)}"
         style="fill:${fill}"><title>${tip}</title></rect>`;
@@ -304,11 +417,11 @@ class SahkonHintaCard extends HTMLElement {
       }
     });
 
-    return `<div class="chart" role="img" aria-label="Sähkön hinta tunneittain">
+    return `<div class="chart" role="img" aria-label="${this._t("chart_label")}">
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
           <line class="zero" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/>${bars}
         </svg><div class="ticks">${ticks}</div>${hl ? `<div class="legend"><i style="background:${this._esc(this._config.highlight_color)}"></i>${
-          anyOn ? "Laite päällä" : "Laite ei ole ollut päällä tänään"}: ${this._esc(this._config.highlight_entities.map((e) => this._name(e)).join(", "))}</div>` : ""}</div>`;
+          anyOn ? this._t("legend_on") : this._t("legend_off")}: ${this._esc(this._config.highlight_entities.map((e) => this._name(e)).join(", "))}</div>` : ""}</div>`;
   }
 
   /* ---------- example data ---------- */
@@ -363,46 +476,45 @@ class SahkonHintaCard extends HTMLElement {
 
     let readout = "&nbsp;";
     if (this._day === "tomorrow" && !hasTomorrow) {
-      readout = "Huomisen hinnat eivät ole vielä saatavilla.";
+      readout = this._t("tomorrow_na");
     } else if (this._day === "today" && a.cheapest_3h_start) {
       const s = new Date(a.cheapest_3h_start);
       const e = new Date(s.getTime() + 3 * 3600 * 1000);
-      readout = `Halvin 3 h: klo ${this._time(s)}–${this._time(e)}, keskimäärin <b>${this._num(a.cheapest_3h_avg)}</b> snt`;
+      readout = this._t("cheapest3", { s: this._time(s), e: this._time(e), v: this._num(a.cheapest_3h_avg) });
     } else if (vals.length) {
       const i = vals.indexOf(dayMin);
-      readout = `Halvin hetki: klo ${this._time(slots[i].start)}, <b>${this._num(dayMin)}</b> snt`;
+      readout = this._t("cheapest", { t: this._time(slots[i].start), v: this._num(dayMin) });
     }
     this._defaultReadout = readout;
 
     const p = this._panel;
     main.innerHTML = `
       <div class="head">
-        <div class="title">${this._esc(this._config.name)}</div>
-        <div class="tabs" role="tablist" aria-label="Päivä">
-          <button role="tab" data-day="today" aria-selected="${this._day === "today"}">Tänään</button>
+        <div class="title">${this._esc(this._title())}</div>
+        <div class="tabs" role="tablist" aria-label="${this._t("day")}">
+          <button role="tab" data-day="today" aria-selected="${this._day === "today"}">${this._t("today")}</button>
           <button role="tab" data-day="tomorrow" aria-selected="${this._day === "tomorrow"}"
-            class="${hasTomorrow ? "" : "pending"}">Huomenna</button>
+            class="${hasTomorrow ? "" : "pending"}">${this._t("tomorrow")}</button>
         </div>
       </div>
       <div class="now">
         <span class="price" style="--c:${lvl ? lvl.color : "var(--primary-text-color)"}">${this._num(price)}</span>
-        <span class="unit">snt/kWh</span>
-        ${lvl ? `<span class="level" style="--c:${lvl.color}">${lvl.label}</span>` : ""}
+        <span class="unit">${this._t("unit")}</span>
+        ${lvl ? `<span class="level" style="--c:${lvl.color}">${this._t("lvl_" + lvl.key)}</span>` : ""}
       </div>
       <div class="readout">${readout}</div>
       ${this._chart(slots, now)}
       <div class="stats">
-        <div><span>Alin</span><b>${this._num(dayMin)}</b></div>
-        <div><span>Keskihinta</span><b>${this._num(dayAvg)}</b></div>
-        <div><span>Ylin</span><b>${this._num(dayMax)}</b></div>
+        <div><span>${this._t("min")}</span><b>${this._num(dayMin)}</b></div>
+        <div><span>${this._t("avg")}</span><b>${this._num(dayAvg)}</b></div>
+        <div><span>${this._t("max")}</span><b>${this._num(dayMax)}</b></div>
       </div>
-      ${demo ? `<p class="demo">Esimerkkidata. Anturia <b>${this._esc(this._config.entity)}</b> ei löydy –
-        asenna Sähkön hinta nyt -integraatio HACSista.</p>` : ""}
+      ${demo ? `<p class="demo">${this._t("demo", { e: this._esc(this._config.entity) })}</p>` : ""}
       ${this._config.show_actions && !demo ? `
-      <div class="actions" role="tablist" aria-label="Automaatiot">
-        <button data-panel="alert" aria-expanded="${p === "alert"}"><ha-icon icon="mdi:bell-outline"></ha-icon>Ilmoitus</button>
-        <button data-panel="control" aria-expanded="${p === "control"}"><ha-icon icon="mdi:power-plug-outline"></ha-icon>Ohjaus</button>
-        <button data-panel="scene" aria-expanded="${p === "scene"}"><ha-icon icon="mdi:palette-outline"></ha-icon>Scene</button>
+      <div class="actions" role="tablist" aria-label="${this._t("automations")}">
+        <button data-panel="alert" aria-expanded="${p === "alert"}"><ha-icon icon="mdi:bell-outline"></ha-icon>${this._t("alert")}</button>
+        <button data-panel="control" aria-expanded="${p === "control"}"><ha-icon icon="mdi:power-plug-outline"></ha-icon>${this._t("control")}</button>
+        <button data-panel="scene" aria-expanded="${p === "scene"}"><ha-icon icon="mdi:palette-outline"></ha-icon>${this._t("scene")}</button>
       </div>` : ""}`;
 
     main.querySelectorAll(".tabs button").forEach((b) =>
@@ -429,8 +541,8 @@ class SahkonHintaCard extends HTMLElement {
         const s = this._slots[i];
         const on = (this._onNames && this._onNames[i]) || [];
         main.querySelector(".readout").innerHTML =
-          `Klo ${this._time(s.start)}–${this._time(s.end)}: <b>${this._num(s.value)}</b> snt/kWh${
-            on.length ? ` · päällä: ${this._esc(on.join(", "))}` : ""}`;
+          `${this._t("slot", { s: this._time(s.start), e: this._time(s.end), v: this._num(s.value) })}${
+            on.length ? ` · ${this._t("on_now")}: ${this._esc(on.join(", "))}` : ""}`;
         main.querySelectorAll(".bar").forEach((bar) => bar.classList.toggle("hover", Number(bar.dataset.i) === i));
       });
       svg.addEventListener("pointerleave", () => {
@@ -451,8 +563,7 @@ class SahkonHintaCard extends HTMLElement {
       return;
     }
     if (!this._isAdmin()) {
-      panel.innerHTML = `<div class="panel"><p class="muted">Automaatioiden ja scenejen luominen vaatii
-        järjestelmänvalvojan oikeudet.</p></div>`;
+      panel.innerHTML = `<div class="panel"><p class="muted">${this._t("admin_only")}</p></div>`;
       return;
     }
     const body = { alert: this._alertForm(), control: this._controlForm(), scene: this._sceneForm() }[this._panel];
@@ -466,59 +577,59 @@ class SahkonHintaCard extends HTMLElement {
     const phoneOpts = phones.map((p) => `<option value="${p.id}">${this._esc(p.label)}</option>`).join("");
     return `
       <form id="f-alert">
-        <label>Ilmoita, kun
+        <label>${this._t("notify_when")}
           <select name="kind">
-            <option value="below">hinta laskee alle rajan</option>
-            <option value="above">hinta nousee yli rajan</option>
-            <option value="tomorrow">huomisen hinnat on julkaistu</option>
+            <option value="below">${this._t("k_below")}</option>
+            <option value="above">${this._t("k_above")}</option>
+            <option value="tomorrow">${this._t("k_tomorrow")}</option>
           </select>
         </label>
-        <label class="limit">Raja (snt/kWh)
+        <label class="limit">${this._t("limit")}
           <input name="limit" type="text" value="3" inputmode="decimal" autocomplete="off">
         </label>
-        <label>Minne
+        <label>${this._t("where")}
           <select name="target">
             ${phoneOpts}
-            <option value="persistent">Home Assistantin ilmoituksiin</option>
+            <option value="persistent">${this._t("to_ha")}</option>
           </select>
         </label>
-        ${phones.length ? "" : `<p class="hint">Puhelinta ei löytynyt. Asenna Home Assistant -sovellus puhelimeen, niin se näkyy tässä.</p>`}
-        <button class="primary" type="submit">Luo ilmoitus</button>
+        ${phones.length ? "" : `<p class="hint">${this._t("no_phone")}</p>`}
+        <button class="primary" type="submit">${this._t("create_alert")}</button>
       </form>`;
   }
 
   _controlForm() {
     const devices = this._entities(DEVICE_DOMAINS);
     const scenes = this._entities(["scene"]);
-    const sceneOpts = `<option value="">Ei mitään</option>${this._options(scenes)}`;
+    const sceneOpts = `<option value="">${this._t("none")}</option>${this._options(scenes)}`;
     return `
       <form id="f-control">
-        <label>Mitä ohjataan
+        <label>${this._t("what")}
           <select name="type">
-            <option value="device">Laite</option>
-            <option value="scene" ${scenes.length ? "" : "disabled"}>Scene${scenes.length ? "" : " (luo ensin Scene-välilehdellä)"}</option>
+            <option value="device">${this._t("device")}</option>
+            <option value="scene" ${scenes.length ? "" : "disabled"}>${this._t("scene")}${scenes.length ? "" : this._t("scene_first")}</option>
           </select>
         </label>
-        <label class="t-device">Laite
+        <label class="t-device">${this._t("device")}
           <select name="device">${this._options(devices)}</select>
         </label>
-        <label class="t-scene" hidden>Scene, kun sähkö on halpaa
+        <label class="t-scene" hidden>${this._t("scene_on")}
           <select name="scene_on">${this._options(scenes)}</select>
         </label>
-        <label class="t-scene" hidden>Scene, kun halpa jakso päättyy
+        <label class="t-scene" hidden>${this._t("scene_off")}
           <select name="scene_off">${sceneOpts}</select>
         </label>
-        <label>Milloin
+        <label>${this._t("when")}
           <select name="when">
-            <option value="cheapest">Vuorokauden halvimpina tunteina</option>
-            <option value="below">Kun hinta on alle rajan</option>
+            <option value="cheapest">${this._t("w_cheapest")}</option>
+            <option value="below">${this._t("w_below")}</option>
           </select>
         </label>
-        <label class="limit" hidden>Raja (snt/kWh)
+        <label class="limit" hidden>${this._t("limit")}
           <input name="limit" type="text" value="5" inputmode="decimal" autocomplete="off">
         </label>
-        <p class="hint t-device">Laite käynnistyy halvan jakson alussa ja sammuu sen päättyessä.</p>
-        <button class="primary" type="submit">Luo ohjaus</button>
+        <p class="hint t-device">${this._t("control_hint")}</p>
+        <button class="primary" type="submit">${this._t("create_control")}</button>
       </form>`;
   }
 
@@ -532,13 +643,13 @@ class SahkonHintaCard extends HTMLElement {
       .join("");
     return `
       <form id="f-scene">
-        <p class="hint">Aseta laitteet ensin haluamaasi tilaan. Scene tallentaa valittujen laitteiden nykyisen tilan.</p>
-        <label>Nimi
-          <input name="name" type="text" placeholder="esim. Halpa sähkö" required maxlength="60">
+        <p class="hint">${this._t("scene_hint")}</p>
+        <label>${this._t("scene_name")}
+          <input name="name" type="text" placeholder="${this._t("scene_ph")}" required maxlength="60">
         </label>
-        <input class="filter" type="search" placeholder="Hae laitetta" aria-label="Hae laitetta" autocomplete="off">
-        <div class="checks" role="group" aria-label="Laitteet">${rows || `<p class="muted">Ei sopivia laitteita.</p>`}</div>
-        <button class="primary" type="submit">Tallenna scene</button>
+        <input class="filter" type="search" placeholder="${this._t("search")}" aria-label="${this._t("search")}" autocomplete="off">
+        <div class="checks" role="group" aria-label="${this._t("devices")}">${rows || `<p class="muted">${this._t("no_devices")}</p>`}</div>
+        <button class="primary" type="submit">${this._t("save_scene")}</button>
       </form>`;
   }
 
@@ -591,14 +702,14 @@ class SahkonHintaCard extends HTMLElement {
     try {
       await this._hass.callApi("POST", `config/automation/config/${id}`, {
         id,
-        description: "Luotu Sähkön hinta -kortilla (sähkönhintanyt.org)",
+        description: this._t("created_by"),
         mode: "single",
         ...config,
       });
-      this._toast(`Tallennettu: ${config.alias}`);
+      this._toast(this._t("saved", { n: config.alias }));
       setTimeout(() => this._refreshList(true), 1500);
     } catch (err) {
-      this._toast(`Tallennus epäonnistui: ${(err && err.body && err.body.message) || err.message || err}`, true);
+      this._toast(this._t("save_failed", { e: (err && err.body && err.body.message) || err.message || err }), true);
     }
   }
 
@@ -606,27 +717,29 @@ class SahkonHintaCard extends HTMLElement {
     const price = this._config.entity;
     const kind = f.elements["kind"].value;
     const limit = Number(String(f.elements["limit"].value).replace(",", "."));
-    if (kind !== "tomorrow" && isNaN(limit)) return this._toast("Anna raja numerona.", true);
+    if (kind !== "tomorrow" && isNaN(limit)) return this._toast(this._t("give_number"), true);
 
     let trigger, message, alias;
     const limitTxt = this._num(limit);
     if (kind === "tomorrow") {
       trigger = { trigger: "state", entity_id: price, attribute: "tomorrow_valid", to: true };
-      message =
-        "Huomisen hinnat on julkaistu. Halvin {{ state_attr('" + price + "','raw_tomorrow') | map(attribute='value') | min | round(2) }} snt, " +
-        "keskihinta {{ state_attr('" + price + "','raw_tomorrow') | map(attribute='value') | average | round(2) }} snt/kWh.";
-      alias = "⚡ Huomisen sähkön hinnat julkaistu";
+      message = this._t("msg_tomorrow", {
+        min: "{{ state_attr('" + price + "','raw_tomorrow') | map(attribute='value') | min | round(2) }}",
+        avg: "{{ state_attr('" + price + "','raw_tomorrow') | map(attribute='value') | average | round(2) }}",
+      });
+      alias = this._t("alias_tomorrow");
     } else {
       trigger = { trigger: "numeric_state", entity_id: price, [kind]: limit };
-      message = `Hinta on nyt {{ states('${price}') }} snt/kWh (${kind === "below" ? "alle" : "yli"} ${limitTxt} snt).`;
-      alias = `⚡ Sähkön hinta ${kind === "below" ? "alle" : "yli"} ${limitTxt} snt`;
+      const dir = this._t(kind === "below" ? "below_w" : "above_w");
+      message = this._t("msg_price", { p: `{{ states('${price}') }}`, dir, l: limitTxt });
+      alias = this._t("alias_price", { dir, l: limitTxt });
     }
 
     const target = f.elements["target"].value;
     const action =
       target === "persistent"
-        ? { action: "persistent_notification.create", data: { title: "⚡ Sähkön hinta", message } }
-        : { action: target, data: { title: "⚡ Sähkön hinta", message } };
+        ? { action: "persistent_notification.create", data: { title: this._t("notif_title"), message } }
+        : { action: target, data: { title: this._t("notif_title"), message } };
     alias += target === "persistent" ? " → Home Assistant" : ` → ${target.replace("notify.mobile_app_", "").replace(/_/g, " ")}`;
 
     this._saveAutomation({ alias, triggers: [trigger], conditions: [], actions: [action] });
@@ -636,40 +749,40 @@ class SahkonHintaCard extends HTMLElement {
     const type = f.elements["type"].value;
     const when = f.elements["when"].value;
     const limit = Number(String(f.elements["limit"].value).replace(",", "."));
-    if (when === "below" && isNaN(limit)) return this._toast("Anna raja numerona.", true);
+    if (when === "below" && isNaN(limit)) return this._toast(this._t("give_number"), true);
 
     let triggers;
     let whenTxt;
     if (when === "cheapest") {
       const cheap = this._config.cheap_entity;
-      if (!this._hass.states[cheap]) return this._toast(`Anturia ${cheap} ei löydy.`, true);
+      if (!this._hass.states[cheap]) return this._toast(this._t("no_sensor", { e: cheap }), true);
       triggers = [
         { trigger: "state", entity_id: cheap, to: "on", id: "on" },
         { trigger: "state", entity_id: cheap, to: "off", id: "off" },
       ];
-      whenTxt = "halvimpina tunteina";
+      whenTxt = this._t("when_cheapest");
     } else {
       triggers = [
         { trigger: "numeric_state", entity_id: this._config.entity, below: limit, id: "on" },
         { trigger: "numeric_state", entity_id: this._config.entity, above: limit, id: "off" },
       ];
-      whenTxt = `kun hinta alle ${this._num(limit)} snt`;
+      whenTxt = this._t("when_below", { l: this._num(limit) });
     }
 
     let onAct, offAct, alias;
     if (type === "device") {
       const dev = f.elements["device"].value;
-      if (!dev) return this._toast("Valitse laite.", true);
+      if (!dev) return this._toast(this._t("pick_device"), true);
       onAct = [{ action: "homeassistant.turn_on", target: { entity_id: dev } }];
       offAct = [{ action: "homeassistant.turn_off", target: { entity_id: dev } }];
-      alias = `⚡ ${this._name(dev)} päälle ${whenTxt}`;
+      alias = this._t("alias_device", { d: this._name(dev), w: whenTxt });
     } else {
       const sOn = f.elements["scene_on"].value;
       const sOff = f.elements["scene_off"].value;
-      if (!sOn) return this._toast("Valitse scene.", true);
+      if (!sOn) return this._toast(this._t("pick_scene"), true);
       onAct = [{ action: "scene.turn_on", target: { entity_id: sOn } }];
       offAct = sOff ? [{ action: "scene.turn_on", target: { entity_id: sOff } }] : [];
-      alias = `⚡ Scene ${this._name(sOn)} ${whenTxt}`;
+      alias = this._t("alias_scene", { s: this._name(sOn), w: whenTxt });
     }
 
     const choose = [{ conditions: [{ condition: "trigger", id: "on" }], sequence: onAct }];
@@ -681,8 +794,8 @@ class SahkonHintaCard extends HTMLElement {
   async _createScene(f) {
     const name = f.elements["name"].value.trim();
     const picked = [...f.querySelectorAll("input[name=ent]:checked")].map((i) => i.value);
-    if (!name) return this._toast("Anna scenelle nimi.", true);
-    if (!picked.length) return this._toast("Valitse vähintään yksi laite.", true);
+    if (!name) return this._toast(this._t("scene_needs_name"), true);
+    if (!picked.length) return this._toast(this._t("scene_needs_device"), true);
 
     const keep = {
       light: ["brightness", "color_temp_kelvin", "rgb_color"],
@@ -708,11 +821,11 @@ class SahkonHintaCard extends HTMLElement {
     const id = `${SHN_PREFIX}${Date.now()}${Math.floor(Math.random() * 1000)}`;
     try {
       await this._hass.callApi("POST", `config/scene/config/${id}`, { id, name: `⚡ ${name}`, entities });
-      this._toast(`Scene tallennettu: ${name}. Käytä sitä Ohjaus-välilehdellä.`);
+      this._toast(this._t("scene_saved", { n: name }));
       f.reset();
       setTimeout(() => this._refreshList(true), 1500);
     } catch (err) {
-      this._toast(`Tallennus epäonnistui: ${(err && err.body && err.body.message) || err.message || err}`, true);
+      this._toast(this._t("save_failed", { e: (err && err.body && err.body.message) || err.message || err }), true);
     }
   }
 
@@ -733,17 +846,17 @@ class SahkonHintaCard extends HTMLElement {
       list.innerHTML = "";
       return;
     }
-    list.innerHTML = `<div class="list-title">${domain === "scene" ? "Kortilla luodut scenet" : "Kortilla luodut automaatiot"}</div>
+    list.innerHTML = `<div class="list-title">${domain === "scene" ? this._t("list_scenes") : this._t("list_autos")}</div>
       ${mine
         .map((s) => {
           const on = s.state === "on";
           const toggle =
             domain === "automation"
-              ? `<button class="mini" data-act="toggle" data-e="${s.entity_id}" aria-pressed="${on}">${on ? "Päällä" : "Pois"}</button>`
-              : `<button class="mini" data-act="run" data-e="${s.entity_id}">Aktivoi</button>`;
+              ? `<button class="mini" data-act="toggle" data-e="${s.entity_id}" aria-pressed="${on}">${on ? this._t("on") : this._t("off")}</button>`
+              : `<button class="mini" data-act="run" data-e="${s.entity_id}">${this._t("activate")}</button>`;
           return `<div class="row"><span>${this._esc(s.attributes.friendly_name || s.entity_id)}</span>
             ${toggle}<button class="mini danger" data-act="delete" data-e="${s.entity_id}"
-            data-id="${this._esc(s.attributes.id)}" aria-label="Poista">Poista</button></div>`;
+            data-id="${this._esc(s.attributes.id)}" aria-label="${this._t("delete")}">${this._t("delete")}</button></div>`;
         })
         .join("")}`;
 
@@ -756,15 +869,15 @@ class SahkonHintaCard extends HTMLElement {
             await this._hass.callService("automation", b.getAttribute("aria-pressed") === "true" ? "turn_off" : "turn_on", { entity_id: e });
           } else if (b.dataset.act === "run") {
             await this._hass.callService("scene", "turn_on", { entity_id: e });
-            this._toast("Scene aktivoitu.");
+            this._toast(this._t("scene_activated"));
           } else if (b.dataset.act === "delete") {
-            if (!confirm(`Poistetaanko "${this._name(e)}"?`)) return;
+            if (!confirm(this._t("confirm_delete", { n: this._name(e) }))) return;
             await this._hass.callApi("DELETE", `config/${dom}/config/${b.dataset.id}`);
-            this._toast("Poistettu.");
+            this._toast(this._t("deleted"));
             setTimeout(() => this._refreshList(true), 1500);
           }
         } catch (err) {
-          this._toast(`Toiminto epäonnistui: ${(err && err.body && err.body.message) || err.message || err}`, true);
+          this._toast(this._t("action_failed", { e: (err && err.body && err.body.message) || err.message || err }), true);
         }
       })
     );
@@ -871,7 +984,7 @@ if (!window.customCards.some((c) => c.type === "sahkon-hinta-card")) window.cust
   type: "sahkon-hinta-card",
   name: "Sähkön hinta",
   preview: true,
-  description: "Pörssisähkön hinta nyt, tänään ja huomenna sekä hintailmoitukset ja ohjaukset (sähkönhintanyt.org)",
+  description: "Finnish spot electricity price now, today and tomorrow, with price alerts and controls · Pörssisähkön hinta nyt, tänään ja huomenna (sähkönhintanyt.org)",
   documentationURL: "https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha#3-price-card",
 });
 console.info(`%c SAHKON-HINTA-CARD %c ${SHN_VERSION} `, "background:#5fbf9f;color:#000", "background:#333;color:#fff");

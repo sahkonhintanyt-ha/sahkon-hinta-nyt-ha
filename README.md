@@ -84,6 +84,7 @@ type: custom:sahkon-hinta-card
 entity: sensor.sahkon_hinta_nyt
 # optional:
 # name: Sähkön hinta nyt
+# language: auto           # auto (follows Home Assistant), fi or en
 # thresholds: [5, 10, 15]   # cheap / normal / expensive limits in snt/kWh
 # show_source: true
 # time_zone: Europe/Helsinki # times are shown in Finnish time by default
@@ -93,6 +94,11 @@ entity: sensor.sahkon_hinta_nyt
 #   - climate.radiator
 # highlight_color: "#ffd60a"
 ```
+
+**Finnish or English (1.4.0+).** The card follows your Home Assistant language:
+Finnish when Home Assistant is in Finnish, English otherwise. Set `language: fi` or
+`language: en` to choose yourself. Automations and alerts created from the card
+use the same language.
 
 **Show when your devices ran (1.3.1+).** List devices under `highlight_entities`
 and the card colours today's quarters in which any of them was on, using Home
