@@ -88,7 +88,19 @@ entity: sensor.sahkon_hinta_nyt
 # show_source: true
 # time_zone: Europe/Helsinki # times are shown in Finnish time by default
 # show_actions: true        # alert / control / scene buttons
+# highlight_entities:       # colour the quarters when these devices were on (today)
+#   - switch.boiler
+#   - climate.radiator
+# highlight_color: "#ffd60a"
 ```
+
+**Show when your devices ran (1.3.1+).** List devices under `highlight_entities`
+and the card colours today's quarters in which any of them was on, using Home
+Assistant's history (the recorder must keep these entities, which it does by
+default). Hover a bar to see which device was on. Any state other than `off`,
+`idle`, `standby`, `unavailable` or `unknown` counts as on, so switches, lights,
+climate (`heat`) and water heaters all work. Change the colour with
+`highlight_color` (any CSS colour). The Huomenna tab is not affected.
 
 Right from the card (admin users) you can also:
 

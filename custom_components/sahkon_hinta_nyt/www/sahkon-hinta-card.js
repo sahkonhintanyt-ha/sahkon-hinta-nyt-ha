@@ -5,7 +5,7 @@
  * Works with sensor.sahkon_hinta_nyt.
  * License: MIT
  */
-const SHN_VERSION = "1.3.0";
+const SHN_VERSION = "1.3.1";
 const SHN_PREFIX = "shn_";
 
 const LEVELS = [
@@ -18,6 +18,9 @@ const LEVELS = [
 
 const DEVICE_DOMAINS = ["switch", "light", "input_boolean", "fan", "climate", "water_heater"];
 const SCENE_DOMAINS = ["light", "switch", "fan", "climate", "input_boolean", "cover", "media_player"];
+// States that mean "not running" for highlight_entities (anything else counts as on).
+const OFF_STATES = ["off", "unavailable", "unknown", "none", "", "idle", "standby", "closed", "not_home"];
+const HISTORY_REFRESH_MS = 5 * 60 * 1000;
 
 class SahkonHintaCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -40,8 +43,15 @@ class SahkonHintaCard extends HTMLElement {
       show_source: true,
       show_actions: true,
       time_zone: "Europe/Helsinki",
+      highlight_entities: [],
+      highlight_color: "var(--shn-on)",
       ...config,
     };
+    // highlight_entities may be one entity id or a list of them.
+    const he = this._config.highlight_entities;
+    this._config.highlight_entities = (Array.isArray(he) ? he : he ? [he] : []).map(String).filter(Boolean);
+    this._onIntervals = null;
+    this._historyAt = 0;
     this._day = this._day || "today";
     this._hover = null;
     this._panel = this._panel || null; // null | "alert" | "control" | "scene"
@@ -63,9 +73,20 @@ class SahkonHintaCard extends HTMLElement {
   set hass(hass) {
     const st = hass.states[this._config.entity];
     const first = !this._hass;
-    const changed = first || st !== this._stateObj;
+    let changed = first || st !== this._stateObj;
+    // A highlighted device switched on/off: redraw so the current quarter follows at once.
+    const hl = this._config.highlight_entities;
+    if (hl.length) {
+      const sig = hl.map((e) => (hass.states[e] ? hass.states[e].state : "")).join("|");
+      if (sig !== this._hlSig) {
+        if (this._hlSig !== undefined) this._historyAt = 0;
+        this._hlSig = sig;
+        changed = true;
+      }
+    }
     this._hass = hass;
     this._stateObj = st;
+    if (hl.length && Date.now() - this._historyAt > HISTORY_REFRESH_MS) this._loadHistory();
     if (changed) this._renderMain();
     if (first) this._renderPanel();
     else this._refreshList();
@@ -163,6 +184,75 @@ class SahkonHintaCard extends HTMLElement {
     this._toastT = setTimeout(() => (el.hidden = true), 5000);
   }
 
+  /* ---------- device highlight (highlight_entities) ---------- */
+
+  _isOn(state) {
+    return !OFF_STATES.includes(String(state === undefined || state === null ? "" : state).toLowerCase());
+  }
+
+  _name(entityId) {
+    const s = this._hass && this._hass.states[entityId];
+    return (s && s.attributes && s.attributes.friendly_name) || entityId;
+  }
+
+  // Loads today's on/off history of the highlighted devices from the recorder.
+  async _loadHistory() {
+    const ids = this._config.highlight_entities;
+    const st = this._stateObj;
+    const raw = st && st.attributes && Array.isArray(st.attributes.raw_today) ? st.attributes.raw_today : [];
+    if (!ids.length || !raw.length || !this._hass || !this._hass.callWS || this._historyBusy) return;
+    this._historyBusy = true;
+    this._historyAt = Date.now();
+    try {
+      const res = await this._hass.callWS({
+        type: "history/history_during_period",
+        start_time: new Date(raw[0].start).toISOString(),
+        end_time: new Date().toISOString(),
+        entity_ids: ids,
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      });
+      const iv = {};
+      ids.forEach((id) => {
+        const rows = (res && res[id]) || [];
+        const list = [];
+        rows.forEach((r, k) => {
+          const t = r.lu !== undefined ? r.lu * 1000 : new Date(r.last_changed || r.last_updated).getTime();
+          const next = rows[k + 1];
+          const tn = next ? (next.lu !== undefined ? next.lu * 1000 : new Date(next.last_changed || next.last_updated).getTime()) : null;
+          if (this._isOn(r.s !== undefined ? r.s : r.state)) list.push([t, tn]); // tn null = still on (live)
+        });
+        iv[id] = list;
+      });
+      this._onIntervals = iv;
+    } catch (err) {
+      console.warn("sahkon-hinta-card: history for highlight_entities not available", err);
+      this._onIntervals = this._onIntervals || {};
+    } finally {
+      this._historyBusy = false;
+    }
+    this._renderMain();
+  }
+
+  // Names of highlighted devices that were on at some point during [start, end).
+  _onDuring(start, end) {
+    const ids = this._config.highlight_entities;
+    if (!ids.length) return [];
+    const now = Date.now();
+    const out = [];
+    ids.forEach((id) => {
+      let on = false;
+      const list = this._onIntervals && this._onIntervals[id];
+      if (list) on = list.some(([a, b]) => a < end && (b === null ? now : b) > start);
+      // The live state covers the current quarter even before the history refresh.
+      const s = this._hass && this._hass.states[id];
+      if (!on && s && start <= now && now < end && this._isOn(s.state)) on = true;
+      if (on) out.push(this._name(id));
+    });
+    return out;
+  }
+
   /* ---------- chart ---------- */
 
   _chart(slots, now) {
@@ -179,6 +269,9 @@ class SahkonHintaCard extends HTMLElement {
     const w = W / slots.length;
     const gap = Math.min(2, w * 0.25);
 
+    const hl = this._config.highlight_entities.length > 0 && this._day === "today";
+    this._onNames = [];
+    let anyOn = false;
     let bars = "";
     slots.forEach((s, i) => {
       const v = Number(s.value);
@@ -188,10 +281,15 @@ class SahkonHintaCard extends HTMLElement {
       const isPast = end <= now;
       const top = Math.min(y(v), zero);
       const h = Math.max(1.5, Math.abs(y(v) - zero));
-      const cls = isNow ? "now" : isPast ? "past" : "";
+      const on = hl && start <= now ? this._onDuring(start, end) : [];
+      this._onNames[i] = on;
+      if (on.length) anyOn = true;
+      const cls = `${isNow ? "now" : isPast ? "past" : ""}${on.length ? " on" : ""}`;
+      const fill = on.length ? this._esc(this._config.highlight_color) : this._level(v).color;
+      const tip = `klo ${this._time(s.start)}–${this._time(s.end)}: ${this._num(v)} snt/kWh${on.length ? ` · päällä: ${this._esc(on.join(", "))}` : ""}`;
       bars += `<rect class="bar ${cls}" data-i="${i}" x="${(i * w + gap / 2).toFixed(2)}" y="${top.toFixed(2)}"
         width="${(w - gap).toFixed(2)}" height="${h.toFixed(2)}" rx="${Math.min(2, (w - gap) / 2).toFixed(2)}"
-        style="fill:${this._level(v).color}"><title>klo ${this._time(s.start)}–${this._time(s.end)}: ${this._num(v)} snt/kWh</title></rect>`;
+        style="fill:${fill}"><title>${tip}</title></rect>`;
       if (isNow) {
         const cx = i * w + w / 2;
         bars += `<line class="nowline" x1="${cx}" x2="${cx}" y1="0" y2="${H}"/>`;
@@ -209,7 +307,8 @@ class SahkonHintaCard extends HTMLElement {
     return `<div class="chart" role="img" aria-label="Sähkön hinta tunneittain">
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
           <line class="zero" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/>${bars}
-        </svg><div class="ticks">${ticks}</div></div>`;
+        </svg><div class="ticks">${ticks}</div>${hl ? `<div class="legend"><i style="background:${this._esc(this._config.highlight_color)}"></i>${
+          anyOn ? "Laite päällä" : "Laite ei ole ollut päällä tänään"}: ${this._esc(this._config.highlight_entities.map((e) => this._name(e)).join(", "))}</div>` : ""}</div>`;
   }
 
   /* ---------- example data ---------- */
@@ -328,8 +427,10 @@ class SahkonHintaCard extends HTMLElement {
         if (i < 0 || i >= this._slots.length || i === this._hover) return;
         this._hover = i;
         const s = this._slots[i];
+        const on = (this._onNames && this._onNames[i]) || [];
         main.querySelector(".readout").innerHTML =
-          `Klo ${this._time(s.start)}–${this._time(s.end)}: <b>${this._num(s.value)}</b> snt/kWh`;
+          `Klo ${this._time(s.start)}–${this._time(s.end)}: <b>${this._num(s.value)}</b> snt/kWh${
+            on.length ? ` · päällä: ${this._esc(on.join(", "))}` : ""}`;
         main.querySelectorAll(".bar").forEach((bar) => bar.classList.toggle("hover", Number(bar.dataset.i) === i));
       });
       svg.addEventListener("pointerleave", () => {
@@ -679,6 +780,7 @@ class SahkonHintaCard extends HTMLElement {
         --shn-normal: #c8b45a;
         --shn-expensive: #e29654;
         --shn-very: #e0607a;
+        --shn-on: #ffd60a;
         --shn-line: var(--divider-color, rgba(127,127,127,.3));
       }
       ha-card { overflow: hidden; }
@@ -701,6 +803,9 @@ class SahkonHintaCard extends HTMLElement {
       svg { display: block; width: 100%; height: 120px; touch-action: pan-y; }
       .bar { transition: opacity .15s; }
       .bar.past { opacity: .3; }
+      .bar.on.past { opacity: .85; }
+      .legend { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: .75rem; color: var(--secondary-text-color); }
+      .legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
       .bar.hover { opacity: 1; filter: brightness(1.25); }
       .zero { stroke: var(--shn-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
       .nowline { stroke: var(--primary-text-color); stroke-width: 1; stroke-dasharray: 2 3; opacity: .6; vector-effect: non-scaling-stroke; }
