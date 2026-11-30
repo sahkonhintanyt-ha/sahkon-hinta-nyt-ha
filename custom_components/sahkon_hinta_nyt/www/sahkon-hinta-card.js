@@ -5,7 +5,7 @@
  * Works with sensor.sahkon_hinta_nyt.
  * License: MIT
  */
-const SHN_VERSION = "1.4.0";
+const SHN_VERSION = "1.4.1";
 const SHN_PREFIX = "shn_";
 
 const LEVELS = [
@@ -978,6 +978,12 @@ class SahkonHintaCard extends HTMLElement {
 
 if (!customElements.get("sahkon-hinta-card")) {
   customElements.define("sahkon-hinta-card", SahkonHintaCard);
+} else {
+  // An older stand-alone copy of the card was loaded first and is the one being used.
+  console.warn(
+    `sahkon-hinta-card ${SHN_VERSION}: an older copy of the card is also loaded and is used instead. ` +
+      "Remove the old 'sahkon-hinta-card' from the Marketplace/HACS or from Settings → Dashboards → Resources, then refresh."
+  );
 }
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "sahkon-hinta-card")) window.customCards.push({

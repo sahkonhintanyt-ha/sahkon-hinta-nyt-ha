@@ -15,7 +15,13 @@ from .const import CARD_FILENAME, CARD_URL_BASE, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 _DATA_STATIC = f"{DOMAIN}_card_static"
-_OLD_CARD_URLS = ("/local/sahkon-hinta-card.js", "/hacsfiles/sahkon-hinta-card/")
+# Old stand-alone card (repo "sahkon-hinta-card"), installed by hand, by HACS or by the
+# Marketplace (Home Assistant 2026.11 serves Marketplace cards from /local/community/).
+_OLD_CARD_URLS = (
+    "/local/sahkon-hinta-card.js",
+    "/hacsfiles/sahkon-hinta-card/",
+    "/local/community/sahkon-hinta-card/",
+)
 
 
 def _card_url(version: str) -> str:
@@ -66,9 +72,12 @@ async def async_register_card(hass: HomeAssistant, version: str) -> None:
         if item_url.split("?")[0] == f"{CARD_URL_BASE}/{CARD_FILENAME}":
             ours.append(item)
         elif item_url.startswith(_OLD_CARD_URLS):
+            # The old card registers the same element name and would win over the
+            # bundled one, so remove its resource (its files stay untouched).
+            await resources.async_delete_item(item["id"])
             _LOGGER.warning(
-                "The Sähkön hinta card now ships with this integration. "
-                "You can remove the old dashboard resource %s",
+                "Removed the old Sähkön hinta card resource %s – the card now ships with "
+                "this integration. You can also remove the old card from the Marketplace/HACS.",
                 item_url,
             )
 

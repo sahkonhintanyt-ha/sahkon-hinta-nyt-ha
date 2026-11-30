@@ -2,7 +2,7 @@
 
 Finnish spot electricity price (pörssisähkö) in Home Assistant: current price,
 cheapest hours, tomorrow's prices and ready-made automations.
-Install it from HACS (search for "Sähkön hinta nyt") – or use the plain YAML package.
+Install it from the Home Assistant **Marketplace** (search for "Sähkön hinta nyt"; HACS on Home Assistant older than 2026.11) – or use the plain YAML package.
 No API key, no registration.
 
 Data: **[Sähkön hinta nyt – sähkönhintanyt.org](https://sähkönhintanyt.org/)**
@@ -26,9 +26,18 @@ Plus two blueprints:
 
 ### 1. Add the sensors
 
-#### Option A: HACS (recommended, no YAML)
+#### Option A: Marketplace / HACS (recommended, no YAML)
 
-[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sahkonhintanyt-ha&repository=sahkon-hinta-nyt-ha&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sahkonhintanyt-ha&repository=sahkon-hinta-nyt-ha&category=integration)
+
+**Home Assistant 2026.11 and newer** – HACS is now built in as the **Marketplace**:
+
+1. Settings → **Marketplace**, search for **Sähkön hinta nyt** and open it (or click the button above – it opens the Marketplace).
+2. Click **Install**. The setup opens right away; choose how many cheap hours per day you want (default 4).
+
+If you used HACS before, nothing to do: the update to 2026.11 moves it to the Marketplace and the integration keeps receiving updates (Settings → Updates).
+
+**Older Home Assistant (HACS):**
 
 1. Open HACS, search for **Sähkön hinta nyt** and open it (or click the button above).
 2. Click **Download** and restart Home Assistant.
@@ -40,8 +49,8 @@ Plus two blueprints:
    Choose how many cheap hours per day you want (default 4). You can change it
    later from the integration's **Configure** button.
 
-   Not showing up in the HACS search? Add it as a custom repository instead:
-   HACS → ⋮ → **Custom repositories** → `https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha`,
+   Not showing up in the search? Add it as a custom repository instead
+   (Marketplace or HACS): `https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha`,
    type **Integration**.
 
 #### Option B: YAML package
@@ -125,7 +134,7 @@ of the card, you can remove the old `/local/sahkon-hinta-card.js` resource and f
 
 ### 4. Optional: ApexCharts chart
 
-Needs [apexcharts-card](https://github.com/RomRider/apexcharts-card) from HACS.
+Needs [apexcharts-card](https://github.com/RomRider/apexcharts-card) from the Marketplace (HACS).
 
 ```yaml
 type: custom:apexcharts-card
@@ -168,14 +177,16 @@ If you show the prices publicly, please credit the source with a link to
 ## Suomeksi
 
 Pörssisähkön hinta Home Assistantiin: hinta nyt, päivän halvimmat tunnit,
-huomisen hinnat ja valmiit automaatiot. Asennus HACSista integraationa tai
+huomisen hinnat ja valmiit automaatiot. Asennus Marketplacesta (HACS) integraationa tai
 YAML-pakettina. Ei API-avainta, ei rekisteröitymistä.
 
-1. Helpoin tapa: avaa HACS, hae **Sähkön hinta nyt** ja valitse **Download**.
-   Vaihtoehtoisesti voit käyttää YAML-pakettia (ks. yllä).
-2. Käynnistä Home Assistant uudelleen ja lisää integraatio: Asetukset → Laitteet ja
+1. Home Assistant 2026.11 tai uudempi: Asetukset → **Marketplace**, hae **Sähkön hinta nyt**
+   ja valitse **Install** – asetukset avautuvat heti.
+   Vanhempi Home Assistant: avaa HACS, hae **Sähkön hinta nyt**, valitse **Download**,
+   käynnistä Home Assistant uudelleen ja lisää integraatio: Asetukset → Laitteet ja
    palvelut → Lisää integraatio → Sähkön hinta nyt.
-   Jos integraatio ei löydy hausta, lisää se HACSiin kohdasta ⋮ → **Custom repositories**
+   Vaihtoehtoisesti voit käyttää YAML-pakettia (ks. yllä).
+2. Jos integraatio ei löydy hausta, lisää se mukautettuna repositoriona
    (osoite yllä, tyyppi **Integration**).
 3. Tuo blueprintit yllä olevilla painikkeilla.
 4. Hintakortti asentuu integraation mukana: päivitä selain ja lisää kojelautaan kortti **Sähkön hinta** (`type: custom:sahkon-hinta-card`).
