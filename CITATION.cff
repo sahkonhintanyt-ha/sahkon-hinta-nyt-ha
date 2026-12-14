@@ -3,6 +3,10 @@ message: "If you use this software, please cite it as below."
 title: "Sähkön hinta nyt – Finnish spot electricity price integration for Home Assistant"
 type: software
 authors:
+  - family-names: "Saleem"
+    given-names: "Waqar"
+    affiliation: "EBZPRO Media Ltd"
+    orcid: "https://orcid.org/0009-0002-4608-9277"
   - name: "Sähkön hinta nyt (sähkönhintanyt.org)"
     website: "https://xn--shknhintanyt-gcb8w.org/"
 license: MIT
