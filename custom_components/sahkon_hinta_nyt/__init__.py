@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
@@ -25,6 +26,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SahkonHintaConfigEntry) 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+
+    # Prices change every 15 minutes: refresh right after each quarter starts so the
+    # price and the cheap-hours flag never lag behind the 5-minute polling interval.
+    async def _quarter_refresh(_now) -> None:
+        await coordinator.async_request_refresh()
+
+    entry.async_on_unload(
+        async_track_utc_time_change(hass, _quarter_refresh, minute=[0, 15, 30, 45], second=5)
+    )
     return True
 
 

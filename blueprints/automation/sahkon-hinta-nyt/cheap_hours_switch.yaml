@@ -42,6 +42,8 @@ triggers:
       - "off"
   - trigger: homeassistant
     event: start
+  - trigger: event
+    event_type: automation_reloaded
 
 conditions:
   - condition: template

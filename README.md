@@ -17,6 +17,32 @@ Data: **[Sähkön hinta nyt – sähkönhintanyt.org](https://sähkönhintanyt.o
 | `sensor.sahkon_hinta_nyt` | Current price in snt/kWh, with today's and tomorrow's prices as attributes |
 | `binary_sensor.sahko_halpaa` | `on` during the 4 cheapest hours of the day |
 
+### Which hours are cheap today and tomorrow? (1.5.0)
+
+`binary_sensor.sahko_halpaa` shows the hours it has chosen, for today and – once
+tomorrow's prices are published around 14:00 Finnish time – for tomorrow:
+
+| Attribute | Example |
+|---|---|
+| `today_periods_text` | `01:00–02:00, 03:00–05:00, 05:15–05:45` |
+| `tomorrow_periods_text` | `17:00–17:30, 21:00–00:00` (empty until tomorrow's prices are out) |
+| `today_periods` / `tomorrow_periods` | the same as a list of `start` / `end` times |
+| `today_threshold` / `tomorrow_threshold` | the highest price (snt/kWh) that still counts as cheap |
+| `next_cheap_start` | when the next cheap period starts |
+
+The cheap hours are the day's N × 4 cheapest 15-minute prices (N = cheap hours per
+day in the integration options), so they can be split into several periods. Check them
+in **Developer tools → States**, or show them on a dashboard:
+
+```yaml
+type: markdown
+content: >
+  **Halvimmat tunnit huomenna:**
+  {{ state_attr('binary_sensor.sahko_halpaa', 'tomorrow_periods_text') or 'ei vielä julkaistu' }}
+```
+
+The price card shows the same list under the chart.
+
 Plus two blueprints:
 
 - **Cheapest hours → turn on device** – water heater, EV charger, floor heating
@@ -194,6 +220,10 @@ YAML-pakettina. Ei API-avainta, ei rekisteröitymistä.
 Uudet anturit: `sensor.sahkon_hinta_nyt` ja `binary_sensor.sahko_halpaa`
 (päällä vuorokauden neljänä halvimpana tuntina).
 
+Versiosta 1.5.0 alkaen `binary_sensor.sahko_halpaa` näyttää valitut halvat jaksot:
+`today_periods_text` (tänään) ja `tomorrow_periods_text` (huomenna, kun hinnat on
+julkaistu noin klo 14). Sama lista näkyy hintakortissa kaavion alla.
+
 Tarkempi ohje ja vastaukset yleisiin kysymyksiin:
 **[Sähkön hinta nyt – Home Assistant -ohje](https://sähkönhintanyt.org/integraatiot/home-assistant/)**
 
@@ -204,6 +234,12 @@ Tarkempi ohje ja vastaukset yleisiin kysymyksiin:
 - [Sähkön keskihinta](https://sähkönhintanyt.org/sahkon-keskihinta/) – monthly averages
 - [Sähkön siirtohinnat](https://sähkönhintanyt.org/sahkon-siirtohinta/) – network transfer prices
 - [Sähköyhtiöt](https://sähkönhintanyt.org/sahkoyhtiot/) – contract and margin comparison
+
+## How to cite
+
+If you use this integration in research or a thesis, please cite it. GitHub's
+**Cite this repository** button (right-hand side) gives the reference in APA and BibTeX,
+and every release is archived with a DOI on [Zenodo](https://zenodo.org/).
 
 ## License
 

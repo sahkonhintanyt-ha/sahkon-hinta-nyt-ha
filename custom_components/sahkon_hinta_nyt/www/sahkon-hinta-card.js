@@ -5,7 +5,7 @@
  * Works with sensor.sahkon_hinta_nyt.
  * License: MIT
  */
-const SHN_VERSION = "1.4.1";
+const SHN_VERSION = "1.5.0";
 const SHN_PREFIX = "shn_";
 
 const LEVELS = [
@@ -25,6 +25,7 @@ const STR = {
     tomorrow_pending: "Huomisen hinnat julkaistaan yleensä noin klo 14.15 Suomen aikaa.<br>Tarkista hetken kuluttua uudelleen.",
     tomorrow_na: "Huomisen hinnat eivät ole vielä saatavilla.",
     cheapest3: "Halvin 3 h: klo {s}–{e}, keskimäärin <b>{v}</b> snt",
+    cheap_list: "Halvimmat {n} h: {p}",
     cheapest: "Halvin hetki: klo {t}, <b>{v}</b> snt",
     slot: "Klo {s}–{e}: <b>{v}</b> snt/kWh", slot_tip: "klo {s}–{e}: {v} snt/kWh",
     chart_label: "Sähkön hinta tunneittain",
@@ -67,6 +68,7 @@ const STR = {
     tomorrow_pending: "Tomorrow's prices are usually published around 14:15 Finnish time.<br>Please check again a little later.",
     tomorrow_na: "Tomorrow's prices are not available yet.",
     cheapest3: "Cheapest 3 h: {s}–{e}, average <b>{v}</b> c",
+    cheap_list: "Cheapest {n} h: {p}",
     cheapest: "Cheapest moment: {t}, <b>{v}</b> c",
     slot: "{s}–{e}: <b>{v}</b> c/kWh", slot_tip: "{s}–{e}: {v} c/kWh",
     chart_label: "Electricity price by hour",
@@ -487,6 +489,17 @@ class SahkonHintaCard extends HTMLElement {
     }
     this._defaultReadout = readout;
 
+    // The hours binary_sensor.sahko_halpaa picks for the shown day (integration 1.5.0+).
+    const ch = this._hass.states[this._config.cheap_entity];
+    const cha = (ch && ch.attributes) || {};
+    const chList = this._day === "today" ? cha.today_periods : cha.tomorrow_periods;
+    const chText = Array.isArray(chList) && chList.length
+      ? chList.map((x) => `${this._time(x.start)}–${this._time(x.end)}`).join(", ")
+      : this._day === "today" ? cha.today_periods_text : cha.tomorrow_periods_text;
+    const cheapLine = !demo && chText && !noData
+      ? `<div class="cheaplist">${this._t("cheap_list", { n: this._esc(String(cha.cheap_hours ?? "")), p: this._esc(chText) })}</div>`
+      : "";
+
     const p = this._panel;
     main.innerHTML = `
       <div class="head">
@@ -503,6 +516,7 @@ class SahkonHintaCard extends HTMLElement {
         ${lvl ? `<span class="level" style="--c:${lvl.color}">${this._t("lvl_" + lvl.key)}</span>` : ""}
       </div>
       <div class="readout">${readout}</div>
+      ${cheapLine}
       ${this._chart(slots, now)}
       <div class="stats">
         <div><span>${this._t("min")}</span><b>${this._num(dayMin)}</b></div>
@@ -753,6 +767,8 @@ class SahkonHintaCard extends HTMLElement {
 
     let triggers;
     let whenTxt;
+    let syncOn;
+    let syncOff;
     if (when === "cheapest") {
       const cheap = this._config.cheap_entity;
       if (!this._hass.states[cheap]) return this._toast(this._t("no_sensor", { e: cheap }), true);
@@ -760,12 +776,16 @@ class SahkonHintaCard extends HTMLElement {
         { trigger: "state", entity_id: cheap, to: "on", id: "on" },
         { trigger: "state", entity_id: cheap, to: "off", id: "off" },
       ];
+      syncOn = { condition: "state", entity_id: cheap, state: "on" };
+      syncOff = { condition: "state", entity_id: cheap, state: "off" };
       whenTxt = this._t("when_cheapest");
     } else {
       triggers = [
         { trigger: "numeric_state", entity_id: this._config.entity, below: limit, id: "on" },
         { trigger: "numeric_state", entity_id: this._config.entity, above: limit, id: "off" },
       ];
+      syncOn = { condition: "numeric_state", entity_id: this._config.entity, below: limit };
+      syncOff = { condition: "numeric_state", entity_id: this._config.entity, above: limit };
       whenTxt = this._t("when_below", { l: this._num(limit) });
     }
 
@@ -785,8 +805,20 @@ class SahkonHintaCard extends HTMLElement {
       alias = this._t("alias_scene", { s: this._name(sOn), w: whenTxt });
     }
 
-    const choose = [{ conditions: [{ condition: "trigger", id: "on" }], sequence: onAct }];
-    if (offAct.length) choose.push({ conditions: [{ condition: "trigger", id: "off" }], sequence: offAct });
+    // Also set the right state when Home Assistant starts and when automations are
+    // saved or reloaded, so a limit that is already crossed takes effect at once (#2).
+    // Scenes are only re-applied at start, so editing other automations never resets them.
+    triggers.push({ trigger: "homeassistant", event: "start", id: "sync" });
+    if (type === "device") triggers.push({ trigger: "event", event_type: "automation_reloaded", id: "sync" });
+    const cond = (id, sync) => ({
+      condition: "or",
+      conditions: [
+        { condition: "trigger", id },
+        { condition: "and", conditions: [{ condition: "trigger", id: "sync" }, sync] },
+      ],
+    });
+    const choose = [{ conditions: [cond("on", syncOn)], sequence: onAct }];
+    if (offAct.length) choose.push({ conditions: [cond("off", syncOff)], sequence: offAct });
 
     this._saveAutomation({ alias, mode: "restart", triggers, conditions: [], actions: [{ choose }] });
   }
@@ -910,6 +942,7 @@ class SahkonHintaCard extends HTMLElement {
       .price { color: color-mix(in srgb, var(--c) 78%, var(--primary-text-color)); font-size: 3rem; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
       .unit { color: var(--secondary-text-color); font-size: .95rem; }
       .level { font-size: .8rem; padding: 2px 10px; border-radius: 999px; align-self: center; color: color-mix(in srgb, var(--c) 78%, var(--primary-text-color)); border: 1px solid var(--c); }
+      .cheaplist { margin: -4px 0 8px; font-size: .85rem; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
       .readout { min-height: 1.4em; margin: 10px 0 8px; font-size: .9rem; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
       .readout b { color: var(--primary-text-color); font-weight: 500; }
       .chart { position: relative; }

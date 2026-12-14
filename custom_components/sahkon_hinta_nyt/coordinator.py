@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .cheap import cheap_periods
 from .const import (
     API_BASE,
     CONF_CHEAP_HOURS,
@@ -47,7 +48,7 @@ class SahkonHintaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             async with self._session.get(
                 f"{API_BASE}/{path}",
                 params=params,
-                headers={"User-Agent": "HomeAssistant-sahkon_hinta_nyt/1.2"},
+                headers={"User-Agent": "HomeAssistant-sahkon_hinta_nyt/1.5"},
             ) as resp:
                 resp.raise_for_status()
                 return await resp.json(content_type=None)
@@ -64,8 +65,18 @@ class SahkonHintaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not isinstance(price, dict) or "state" not in price:
             raise UpdateFailed("Unexpected response from the price API")
 
+        attributes = price.get("attributes") or {}
+        tomorrow_valid = attributes.get("tomorrow_valid") is True
         return {
             "state": price.get("state"),
-            "attributes": price.get("attributes") or {},
+            "attributes": attributes,
             "cheap": bool(cheap.get("cheap")) if isinstance(cheap, dict) else None,
+            "cheap_today": cheap_periods(
+                attributes.get("today") or attributes.get("raw_today"), self.cheap_hours
+            ),
+            "cheap_tomorrow": cheap_periods(
+                attributes.get("tomorrow") or attributes.get("raw_tomorrow"), self.cheap_hours
+            )
+            if tomorrow_valid
+            else None,
         }
