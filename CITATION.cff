@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Sähkön hinta nyt – Finnish spot electricity price integration for Home Assistant"
+type: software
+authors:
+  - name: "Sähkön hinta nyt (sähkönhintanyt.org)"
+    website: "https://xn--shknhintanyt-gcb8w.org/"
+license: MIT
+repository-code: "https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha"
+url: "https://xn--shknhintanyt-gcb8w.org/"
+keywords:
+  - Home Assistant
+  - electricity price
+  - spot price
+  - Finland
