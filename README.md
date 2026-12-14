@@ -1,5 +1,8 @@
 # ⚡ Sähkön hinta nyt – Home Assistant
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25203253.svg)](https://doi.org/10.5281/zenodo.25203253)
+<img width="1723" height="1043" alt="image" src="https://github.com/user-attachments/assets/042b8517-8d9c-4829-84c0-68a0df02dc35" />
+
 Finnish spot electricity price (pörssisähkö) in Home Assistant: current price,
 cheapest hours, tomorrow's prices and ready-made automations.
 Install it from the Home Assistant **Marketplace** (search for "Sähkön hinta nyt"; HACS on Home Assistant older than 2026.11) – or use the plain YAML package.
@@ -237,9 +240,12 @@ Tarkempi ohje ja vastaukset yleisiin kysymyksiin:
 
 ## How to cite
 
-If you use this integration in research or a thesis, please cite it. GitHub's
-**Cite this repository** button (right-hand side) gives the reference in APA and BibTeX,
-and every release is archived with a DOI on [Zenodo](https://zenodo.org/).
+If you use this integration in research or a thesis, please cite it:
+
+> Saleem, W., & Sähkön hinta nyt (sähkönhintanyt.org). (2026). *Sähkön hinta nyt – Finnish spot electricity price integration for Home Assistant* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25203253
+
+This DOI always points to the latest version. GitHub's **Cite this repository** button
+(right-hand side) also gives the reference in APA and BibTeX.
 
 ## License
 
