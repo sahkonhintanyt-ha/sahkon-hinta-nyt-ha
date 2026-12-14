@@ -3,6 +3,7 @@
   "upload_type": "software",
   "description": "<p>Home Assistant integration and Lovelace card that show the Finnish day-ahead (spot) electricity price, the cheapest hours of the day and tomorrow's prices, with ready-made automation blueprints. Data from the free API of <a href=\"https://xn--shknhintanyt-gcb8w.org/\">sähkönhintanyt.org</a>.</p>",
   "creators": [
+    { "name": "Saleem, Waqar", "affiliation": "EBZPRO Media Ltd", "orcid": "0009-0002-4608-9277" },
     { "name": "Sähkön hinta nyt (sähkönhintanyt.org)", "affiliation": "EBZPRO Media Ltd" }
   ],
   "license": "MIT",
