@@ -10,6 +10,7 @@ authors:
   - name: "Sähkön hinta nyt (sähkönhintanyt.org)"
     website: "https://xn--shknhintanyt-gcb8w.org/"
 license: MIT
+doi: "10.5281/zenodo.25203253"
 repository-code: "https://github.com/sahkonhintanyt-ha/sahkon-hinta-nyt-ha"
 url: "https://xn--shknhintanyt-gcb8w.org/"
 keywords:
