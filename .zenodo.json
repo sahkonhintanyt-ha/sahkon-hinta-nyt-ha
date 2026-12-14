@@ -1,0 +1,14 @@
+{
+  "title": "Sähkön hinta nyt – Finnish spot electricity price integration for Home Assistant",
+  "upload_type": "software",
+  "description": "<p>Home Assistant integration and Lovelace card that show the Finnish day-ahead (spot) electricity price, the cheapest hours of the day and tomorrow's prices, with ready-made automation blueprints. Data from the free API of <a href=\"https://xn--shknhintanyt-gcb8w.org/\">sähkönhintanyt.org</a>.</p>",
+  "creators": [
+    { "name": "Sähkön hinta nyt (sähkönhintanyt.org)", "affiliation": "EBZPRO Media Ltd" }
+  ],
+  "license": "MIT",
+  "keywords": ["Home Assistant", "electricity price", "spot price", "pörssisähkö", "Finland", "Nord Pool", "energy", "demand response"],
+  "related_identifiers": [
+    { "identifier": "https://xn--shknhintanyt-gcb8w.org/", "relation": "isSupplementedBy", "resource_type": "other" }
+  ],
+  "language": "eng"
+}
