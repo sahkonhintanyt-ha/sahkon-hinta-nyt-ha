@@ -1,7 +1,6 @@
 # ⚡ Sähkön hinta nyt – Home Assistant
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25203253.svg)](https://doi.org/10.5281/zenodo.25203253)
-<img width="1723" height="1043" alt="image" src="https://github.com/user-attachments/assets/042b8517-8d9c-4829-84c0-68a0df02dc35" />
 
 Finnish spot electricity price (pörssisähkö) in Home Assistant: current price,
 cheapest hours, tomorrow's prices and ready-made automations.
